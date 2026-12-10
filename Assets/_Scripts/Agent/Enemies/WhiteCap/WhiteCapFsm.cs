@@ -35,6 +35,21 @@ namespace _Scripts.Agent.Enemies.WhiteCap
 
         public State CurrentState { get; private set; }
 
+#if UNITY_EDITOR
+        internal void DrawRanges()
+        {
+            ModuleOwner owner = GetComponentInParent<ModuleOwner>();
+            if (owner == null) return;
+
+            Vector3 center = owner.transform.position;
+            EnemyRangeGizmos.DrawTargetRanges(center, detectionRange, Mathf.Max(detectionRange, chaseReleaseRange));
+
+            var movement = owner.GetComponentInChildren<EnemyMovementModule>(true);
+            if (movement != null) center = movement.GizmoBodyCenter;
+            EnemyRangeGizmos.DrawAttackBox(center, attackRange, attackHeightTolerance);
+        }
+#endif
+
         private bool CanKeepTarget => IsTargetInRange(Mathf.Max(detectionRange, chaseReleaseRange));
 
         public override void Initialize(ModuleOwner owner)

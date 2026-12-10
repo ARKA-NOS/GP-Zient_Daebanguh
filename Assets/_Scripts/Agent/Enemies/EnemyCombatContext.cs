@@ -17,6 +17,15 @@ namespace _Scripts.Agent.Enemies
 
         private Transform FacingRoot => facingRoot != null ? facingRoot : (_owner != null ? _owner.transform : transform);
 
+#if UNITY_EDITOR
+        internal EnemyDamageGizmos DamageGizmos { get; } = new();
+
+        private void OnDrawGizmos()
+        {
+            if (Application.isPlaying) DamageGizmos.Draw();
+        }
+#endif
+
         public void SetTarget(Transform target, Transform aimPoint = null)
         {
             Target = target;

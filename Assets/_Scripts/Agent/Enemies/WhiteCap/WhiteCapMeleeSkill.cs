@@ -84,6 +84,10 @@ namespace _Scripts.Agent.Enemies.WhiteCap
                 _hitApplied = true;
                 break;
             }
+
+#if UNITY_EDITOR
+            Combat.DamageGizmos.RecordBox(attackHitbox, _hitApplied);
+#endif
         }
     }
 }

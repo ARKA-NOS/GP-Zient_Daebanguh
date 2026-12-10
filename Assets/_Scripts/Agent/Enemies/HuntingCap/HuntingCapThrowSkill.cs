@@ -26,6 +26,16 @@ namespace _Scripts.Agent.Enemies.HuntingCap
         protected override bool CanUseSkillCondition() =>
             base.CanUseSkillCondition() && projectilePrefab != null && throwPoint != null;
 
+#if UNITY_EDITOR
+        internal void DrawAttackRange(float range, float facing)
+        {
+            if (throwPoint == null || projectilePrefab == null) return;
+
+            EnemyRangeGizmos.DrawThrowRange(throwPoint.position, facing,
+                Mathf.Min(range, projectilePrefab.MaxDistance), projectilePrefab.GizmoRadius);
+        }
+#endif
+
         internal bool HasClearThrow(float attackRange)
         {
             if (throwPoint == null || projectilePrefab == null || !Combat.HasTarget) return false;

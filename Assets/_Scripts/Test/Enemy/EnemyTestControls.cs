@@ -2,7 +2,9 @@ using _Scripts.Agent.Enemies;
 using _Scripts.Agent.Enemies.HuntingCap;
 using _Scripts.Agent.Enemies.Skills;
 using _Scripts.Agent.Enemies.WhiteCap;
+using _Scripts.Agent.HealthSystem.NewHealthSystem;
 using _Scripts.Agent.SkillSystem;
+using _Scripts.DevLib.BattleSystem;
 using _Scripts.DevLib.ModuleSystem;
 using UnityEngine;
 using UnityEngine.InputSystem;
@@ -36,6 +38,7 @@ namespace _Scripts.Test.Enemy
         private EnemyAttackSkill _activeAttack;
         private WhiteCapFsm _whiteCap;
         private HuntingCapFsm _huntingCap;
+        private EnemyDamageReceiver _damageReceiver;
         private Mode _mode;
         private bool _retreating;
         private WallPosition _wallPosition;
@@ -90,6 +93,8 @@ namespace _Scripts.Test.Enemy
             if (keyboard.digit3Key.wasPressedThisFrame) Retreat();
             if (keyboard.digit4Key.wasPressedThisFrame) ToggleWhiteCap();
             if (keyboard.digit5Key.wasPressedThisFrame) ToggleHuntingCap();
+            if (keyboard.hKey.wasPressedThisFrame) HitEnemy();
+            if (keyboard.kKey.wasPressedThisFrame) DefeatEnemy();
         }
 
         private void FixedUpdate()
@@ -112,6 +117,25 @@ namespace _Scripts.Test.Enemy
         public void PlaceOutside() => PlaceDummy(OutsideOffset);
         public void Punch() => StartAttack(punchSkill, "Punch");
         public void Throw() => StartAttack(throwSkill, "Throw");
+        public void HitEnemy() => DamageEnemy(10f);
+
+        public void DefeatEnemy()
+        {
+            if (_damageReceiver != null) DamageEnemy(_damageReceiver.MaxHealth);
+        }
+
+        private void DamageEnemy(float amount)
+        {
+            if (_damageReceiver == null || _attacker == null || _damageReceiver.CurrentHealth <= 0f) return;
+
+            Vector2 from = dummy.transform.position;
+            Vector2 direction = (_attacker.position - from).normalized;
+            if (direction == Vector2.zero) direction = Vector2.right;
+
+            Vector2 point = _damageReceiver.GetComponent<Collider2D>().ClosestPoint(from);
+            var damage = new DamageData { DamageAmount = amount, TargetType = HealthType.All };
+            _damageReceiver.ApplyDamage(damage, point, direction, -direction);
+        }
 
         public void ToggleWhiteCap()
         {
@@ -144,6 +168,8 @@ namespace _Scripts.Test.Enemy
 
         public void CycleWall()
         {
+            if (_attacker == null) return;
+
             _wallPosition = _wallPosition switch
             {
                 WallPosition.Off => WallPosition.InFront,
@@ -164,9 +190,15 @@ namespace _Scripts.Test.Enemy
 
         private void ResetAt(Vector2 position)
         {
-            // The throw skill spawns its projectile as a root in the attacker's scene.
+            // Projectiles and blood effects are roots that can outlive the test attacker.
             foreach (GameObject root in gameObject.scene.GetRootGameObjects())
             {
+                if (root.TryGetComponent(out EnemyHitParticle bloodEffect))
+                {
+                    bloodEffect.Release();
+                    continue;
+                }
+
                 if (!root.TryGetComponent<HuntingCapProjectile>(out _)) continue;
 
                 root.SetActive(false);
@@ -200,6 +232,7 @@ namespace _Scripts.Test.Enemy
             _skills = owner.GetModule<SkillModule>();
             _whiteCap = owner.GetModule<WhiteCapFsm>();
             _huntingCap = owner.GetModule<HuntingCapFsm>();
+            _damageReceiver = owner.GetModule<EnemyDamageReceiver>();
             if (_mode == Mode.Manual) owner.GetModule<EnemyCombatContext>().SetTarget(dummy.transform);
 
             dummy.ResetHits();
@@ -213,12 +246,14 @@ namespace _Scripts.Test.Enemy
 
         private void PlaceDummy(Vector2 offset)
         {
+            if (_attacker == null) return;
+
             dummy.transform.position = _attacker.position + offset;
             Physics2D.SyncTransforms();
         }
 
         private bool CanUseManualControls() =>
-            _mode == Mode.Manual && !_retreating && (_activeAttack == null || !_activeAttack.IsUsing);
+            _mode == Mode.Manual && _attacker != null && !_retreating && (_activeAttack == null || !_activeAttack.IsUsing);
 
         private void StartAttack(SkillSO skill, string label)
         {
@@ -236,12 +271,13 @@ namespace _Scripts.Test.Enemy
 
         private void OnGUI()
         {
-            if (_attacker == null) return;
+            if (_status == null) return;
 
             Matrix4x4 previousMatrix = GUI.matrix;
             float scale = Mathf.Clamp(Mathf.Min(Screen.width / 900f, Screen.height / 500f), 0.6f, 3f);
             GUI.matrix = previousMatrix * Matrix4x4.Scale(new Vector3(scale, scale, 1f));
-            GUILayout.BeginArea(new Rect(12f, 12f, 340f, 212f), GUI.skin.box);
+            float panelHeight = _mode == Mode.Manual ? 212f : 250f;
+            GUILayout.BeginArea(new Rect(12f, 12f, 340f, panelHeight), GUI.skin.box);
             GUILayout.Label("Enemy module test");
             GUILayout.BeginHorizontal();
             string whiteCapButton = _mode == Mode.WhiteCap ? "4  Manual" : "4  WhiteCap FSM";
@@ -270,6 +306,19 @@ namespace _Scripts.Test.Enemy
             if (GUILayout.Button("R  Reset")) ResetTest();
             GUILayout.EndHorizontal();
 
+            if (_mode != Mode.Manual)
+            {
+                GUILayout.BeginHorizontal();
+                GUI.enabled = previousEnabled && _damageReceiver != null && _damageReceiver.CurrentHealth > 0f;
+                if (GUILayout.Button("H  Hit enemy")) HitEnemy();
+                if (GUILayout.Button("K  Defeat enemy")) DefeatEnemy();
+                GUI.enabled = previousEnabled;
+                GUILayout.EndHorizontal();
+
+                if (_damageReceiver != null)
+                    GUILayout.Label($"Enemy HP: {_damageReceiver.CurrentHealth:0.##} / {_damageReceiver.MaxHealth:0.##}");
+            }
+
             string status = _status;
             if (_activeAttack != null)
                 status += _activeAttack.IsPreparing ? ": preparing" : ": released / recovering";
@@ -277,10 +326,13 @@ namespace _Scripts.Test.Enemy
                 status = $"WhiteCap: {_whiteCap.CurrentState}";
             if (_huntingCap != null)
                 status = _huntingCap.IsRetreating ? "HuntingCap: Approach (retreat)" : $"HuntingCap: {_huntingCap.CurrentState}";
+            if (_attacker == null)
+                status = "Enemy defeated";
 
             GUILayout.Label(status);
             GUILayout.Label($"Hits: {dummy.HitCount}   Total damage: {dummy.TotalDamage:0.##}");
-            GUILayout.Label($"Target distance: {Vector2.Distance(_attacker.position, dummy.transform.position):0.00}");
+            if (_attacker != null)
+                GUILayout.Label($"Target distance: {Vector2.Distance(_attacker.position, dummy.transform.position):0.00}");
             GUILayout.EndArea();
             GUI.matrix = previousMatrix;
         }

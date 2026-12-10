@@ -20,6 +20,9 @@ namespace _Scripts.Agent.Enemies
         private Vector2 TargetOffset => _combat.Target.position - _owner.transform.position;
 
         public bool NeedsRetreat => HasActiveTarget && TargetOffset.sqrMagnitude < RequiredDistance * RequiredDistance;
+#if UNITY_EDITOR
+        internal float RetreatStartDistance => minimumDistance;
+#endif
 
         public override void Initialize(ModuleOwner owner)
         {

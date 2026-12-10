@@ -28,7 +28,14 @@ namespace _Scripts.Agent.Enemies.HuntingCap
         private bool _flying;
         private bool _fading;
 
+#if UNITY_EDITOR
+        private EnemyDamageGizmos _damageGizmos;
+#endif
+
         public float MaxDistance => maxDistance;
+#if UNITY_EDITOR
+        internal float GizmoRadius => hitRadius;
+#endif
 
         public void Launch(ModuleOwner dealer, Transform target, float facing, float damage, LayerMask terrain)
         {
@@ -41,6 +48,10 @@ namespace _Scripts.Agent.Enemies.HuntingCap
             _distance = 0f;
             _fading = false;
             _flying = true;
+
+#if UNITY_EDITOR
+            _damageGizmos = dealer != null ? dealer.GetModule<EnemyCombatContext>()?.DamageGizmos : null;
+#endif
 
             if (spriteRenderer != null) _initialColor = spriteRenderer.color;
         }
@@ -83,13 +94,17 @@ namespace _Scripts.Agent.Enemies.HuntingCap
 
         private bool HitsSomething(float distance)
         {
-            var impact = Trace(transform.position, _facing, distance, _dealer, _target, _terrain, _hits);
+            Vector3 origin = transform.position;
+            Vector3 direction = Vector3.right * _facing;
+            var impact = Trace(origin, _facing, distance, _dealer, _target, _terrain, _hits);
             RaycastHit2D hit = impact.targetHit;
-            if (hit.collider != null &&
-                EnemyDamageUtility.TryApply(hit.collider, _target, _dealer, _damage, hit.point, Vector2.right * _facing))
-                return true;
+            bool appliedDamage = hit.collider != null &&
+                                 EnemyDamageUtility.TryApply(hit.collider, _target, _dealer, _damage, hit.point, direction);
 
-            return impact.blocked;
+#if UNITY_EDITOR
+            _damageGizmos?.RecordCircleCast(this, origin, direction, distance, hitRadius, appliedDamage, impact.blocked);
+#endif
+            return appliedDamage || impact.blocked;
         }
 
         internal bool CanHitTarget(Vector2 origin, float facing, float distance, ModuleOwner dealer,

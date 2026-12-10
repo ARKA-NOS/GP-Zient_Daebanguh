@@ -38,6 +38,24 @@ namespace _Scripts.Agent.Enemies.HuntingCap
         public State CurrentState { get; private set; }
         public bool IsRetreating => _retreating;
 
+#if UNITY_EDITOR
+        internal void DrawRanges()
+        {
+            ModuleOwner owner = GetComponentInParent<ModuleOwner>();
+            if (owner == null) return;
+
+            Vector3 center = owner.transform.position;
+            EnemyRangeGizmos.DrawTargetRanges(center, detectionRange, Mathf.Max(detectionRange, chaseReleaseRange));
+
+            var keepDistance = owner.GetComponentInChildren<EnemyKeepDistanceModule>(true);
+            if (keepDistance != null) EnemyRangeGizmos.DrawRetreat(center, keepDistance.RetreatStartDistance);
+
+            var combat = owner.GetComponentInChildren<EnemyCombatContext>(true);
+            var skill = owner.GetComponentInChildren<HuntingCapThrowSkill>(true);
+            if (combat != null && skill != null) skill.DrawAttackRange(attackRange, combat.FacingDirection);
+        }
+#endif
+
         private bool CanKeepTarget => IsTargetInRange(Mathf.Max(detectionRange, chaseReleaseRange));
 
         public override void Initialize(ModuleOwner owner)

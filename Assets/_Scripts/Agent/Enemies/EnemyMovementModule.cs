@@ -24,6 +24,9 @@ namespace _Scripts.Agent.Enemies
             CastTerrain(BodyCenter, ProbeSize, Vector2.down, groundCheckDistance + Skin, out _, 0.5f);
 
         public Vector2 BodyCenter => Ready ? (Vector2)bodyCollider.bounds.center : (Vector2)transform.position;
+#if UNITY_EDITOR
+        internal Vector3 GizmoBodyCenter => bodyCollider != null ? bodyCollider.bounds.center : transform.position;
+#endif
         private Vector2 ProbeSize => Vector2.Max((Vector2)bodyCollider.bounds.size - Vector2.one * Skin, Vector2.one * Skin);
         private bool Ready => isActiveAndEnabled && _body != null && _body.simulated &&
                               bodyCollider != null && bodyCollider.enabled;
