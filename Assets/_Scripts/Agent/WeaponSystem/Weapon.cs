@@ -5,16 +5,16 @@ namespace _Scripts.Agent.WeaponSystem
 {
     public abstract class Weapon : MonoBehaviour
     {
-        [SerializeField] public float shotDelay = 1f;
+        [field:SerializeField] protected float ShotDelay { get; private set; }= 1f;
         
         [Header("Bullet Setting")]
-        [SerializeField, InspectorReadOnly] protected int currentBullet = 10;
-        [SerializeField] public int maxBullet = 10;
+        [field:SerializeField, InspectorReadOnly] public int CurrentBullet { get; protected set; } = 10;
+        [field:SerializeField] public int MaxBullet { get; private set; } = 10;
         
-        public abstract void CanShot();
+        
+        public abstract bool CanShot();
         
         public abstract void Shot();
-        
         
     }
 }

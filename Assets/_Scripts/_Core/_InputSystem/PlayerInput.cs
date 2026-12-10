@@ -9,17 +9,13 @@ namespace _Scripts._Core._InputSystem
         public Vector2 MoveDir { get; private set; }
         public Vector2 MousePos { get; private set; }
         
-        public event Action OnAttackKeyPressed;
-        public event Action OnAttackKeyReleased;
-        
-        public event Action OnJumpKeyPressed;
-        public event Action OnJumpKeyReleased;
+        public event Action<bool> OnAttackKey;
+        public event Action<bool> OnJumpKey;
         
         public void OnMove(InputAction.CallbackContext context)
         {
             MoveDir = context.ReadValue<Vector2>();
         }
-        
         
         public void OnMousePos(InputAction.CallbackContext context)
         {
@@ -29,17 +25,17 @@ namespace _Scripts._Core._InputSystem
         public void OnAttack(InputAction.CallbackContext context)
         {
             if(context.started)
-                OnAttackKeyPressed?.Invoke();
+                OnAttackKey?.Invoke(true);
             if (context.canceled)
-                OnAttackKeyReleased?.Invoke();
+                OnAttackKey?.Invoke(false);
         }
 
         public void OnJump(InputAction.CallbackContext context)
         {
             if(context.started)
-                OnJumpKeyPressed?.Invoke();
+                OnJumpKey?.Invoke(true);
             if (context.canceled)
-                OnJumpKeyReleased?.Invoke();
+                OnJumpKey?.Invoke(false);
         }
         
     }

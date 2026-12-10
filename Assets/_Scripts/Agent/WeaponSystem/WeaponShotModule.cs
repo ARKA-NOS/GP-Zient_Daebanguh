@@ -1,35 +1,28 @@
-using System;
-using _Scripts._Core._InputSystem;
 using _Scripts.DevLib.ModuleSystem;
 using UnityEngine;
 
 namespace _Scripts.Agent.WeaponSystem
 {
-    public class WeaponShotModule : ModuleOwner
+    public abstract class WeaponShotModule : Module
     {
-        [SerializeField] private Weapon currentWeapon;
-
-        protected override void Awake()
-        {
-            base.Awake();
-            InputManager.PlayerInput.OnAttackKeyPressed += PlayerInputOnOnAttackKeyPressed;
-            InputManager.PlayerInput.OnAttackKeyPressed += PlayerInputOnOnAttackKeyPressed;
-        }
-
-        private void PlayerInputOnOnAttackKeyPressed()
-        {
-            
-            
-        }
-
-        private void Update()
-        {
-            
-            
-        }
+        [SerializeField] protected Weapon currentWeapon;
         
         public void SetWeapon(Weapon weapon)
             => currentWeapon = weapon;
+
+        public void SetWeaponLookPos(Vector2 pos)
+        {
+            if(currentWeapon == null) return;
+            
+            currentWeapon.transform.rotation = Quaternion.LookRotation(pos - (Vector2)transform.position);
+        }
+        
+        public bool TryShot()
+        {
+            if (!currentWeapon.CanShot()) return false;
+            currentWeapon.Shot();
+            return true;
+        }
         
     }
 }

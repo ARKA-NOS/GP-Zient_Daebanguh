@@ -10,6 +10,8 @@ namespace _Scripts._Core._InputSystem
         public static PlayerInput PlayerInput { get; private set; }
         public static PlayerUIInput PlayerUIInput { get; private set; }
         
+        public static bool Active { get; private set; }
+        
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         private static void Init()
         {
@@ -24,6 +26,8 @@ namespace _Scripts._Core._InputSystem
             SetActive(InputType.Player, true);
             SetActive(InputType.PlayerUI, true);
             
+            Active = true;
+            
             Application.quitting += ApplicationQuitting;
         }
 
@@ -34,12 +38,12 @@ namespace _Scripts._Core._InputSystem
             SetActive(InputType.Player, false);
             SetActive(InputType.PlayerUI, false);
             
-            controls.Disable();
-            
             controls = null;
             
             PlayerInput = null;
             PlayerUIInput = null;
+            
+            Active = false;
         }
 
         public static void SetActive(InputType type, bool active)
