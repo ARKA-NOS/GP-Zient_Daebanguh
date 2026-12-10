@@ -25,11 +25,12 @@ namespace _Scripts._Core._Debug
         public static void LogError(object text, Object obj = null)
             => FLog(text, obj, LogType.Error);
     
-        public static void Assert([DoesNotReturnIf(false)] bool value, object text)
+        public static void Assert([DoesNotReturnIf(false)] bool value, object text, Object obj = null)
         {
-            if(value) return;
-            if(text == null) throw new Exception("test is null");
-            throw new Exception(text.ToString());
+#if UNITY_EDITOR
+            if (value) return;
+            Debug.unityLogger.Log(LogType.Assert, text, obj);
+#endif
         }
     }
 }
