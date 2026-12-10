@@ -12,6 +12,7 @@ namespace _Scripts._Core._InputSystem
         public event Action<bool> OnAttackKey;
         public event Action<bool> OnJumpKey;
         
+        
         public void OnMove(InputAction.CallbackContext context)
         {
             MoveDir = context.ReadValue<Vector2>();

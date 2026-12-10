@@ -21,8 +21,7 @@ namespace _Scripts.Player
         
         private void InputUnbind()
         {
-            if (InputManager.Active)
-                InputManager.PlayerInput.OnAttackKey -= _playerWeaponModule.AttackKeyPressed;
+            InputManager.PlayerInput.OnAttackKey -= _playerWeaponModule.AttackKeyPressed;
         }
 
         #endregion

@@ -10,40 +10,44 @@ namespace _Scripts._Core._InputSystem
         public static PlayerInput PlayerInput { get; private set; }
         public static PlayerUIInput PlayerUIInput { get; private set; }
         
-        public static bool Active { get; private set; }
         
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         private static void Init()
         {
+            Clear();
+            
             controls = new Control();
             
             PlayerInput = new PlayerInput();
             controls.Player.SetCallbacks(PlayerInput);
+            SetActive(InputType.Player, true);
             
             PlayerUIInput = new PlayerUIInput();
             controls.PlayerUI.SetCallbacks(PlayerUIInput);
-
+            SetActive(InputType.PlayerUI, true);
+        }
+        
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
+        private static void InitAfter()
+        {
             SetActive(InputType.Player, true);
             SetActive(InputType.PlayerUI, true);
-            
-            Active = true;
-            
-            Application.quitting += ApplicationQuitting;
         }
+        
 
-        private static void ApplicationQuitting()
+        private static void Clear()
         {
-            Application.quitting -= ApplicationQuitting;
+            if(controls == null) return;
             
             SetActive(InputType.Player, false);
             SetActive(InputType.PlayerUI, false);
+            
+            controls.Disable();
             
             controls = null;
             
             PlayerInput = null;
             PlayerUIInput = null;
-            
-            Active = false;
         }
 
         public static void SetActive(InputType type, bool active)
