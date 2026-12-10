@@ -1,10 +1,13 @@
 using System.Collections.Generic;
+using _Scripts.Agent.Enemies.Skills;
 using _Scripts.DevLib.ModuleSystem;
 using UnityEngine;
+using UnityEngine.Scripting.APIUpdating;
 
-namespace _Scripts.Agent.Enemies.Skills
+namespace _Scripts.Agent.Enemies.WhiteCap
 {
-    public sealed class EnemyTimedMeleeSkill : EnemyAttackSkill
+    [MovedFrom(true, "_Scripts.Agent.Enemies.Skills", "Assembly-CSharp", "EnemyTimedMeleeSkill")]
+    public sealed class WhiteCapMeleeSkill : EnemyAttackSkill
     {
         [SerializeField] private BoxCollider2D attackHitbox;
         [SerializeField] private string preparationStateName = "Base Layer.AttackPreparation";
@@ -36,12 +39,14 @@ namespace _Scripts.Agent.Enemies.Skills
             _hitApplied = false;
             _direction = Vector2.right * Combat.FacingDirection;
             PlayAnimation(preparationStateName);
+            Debug.Log("[WhiteCap] Punch preparation", this);
         }
 
         protected override void ReleaseAttack()
         {
             _activeUntil = Time.time + activeDuration;
             PlayAnimation(attackStateName);
+            Debug.Log("[WhiteCap] Punch strike", this);
             TryHit();
         }
 
@@ -53,7 +58,10 @@ namespace _Scripts.Agent.Enemies.Skills
             if (Time.time < _activeUntil)
                 TryHit();
             else
+            {
                 BeginRecovery(recoveryStateName);
+                Debug.Log("[WhiteCap] Punch recovery", this);
+            }
         }
 
         private void TryHit()

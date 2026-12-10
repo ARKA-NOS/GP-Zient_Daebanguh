@@ -11,7 +11,7 @@ GameObject:
   - component: {fileID: 6312171482861703806}
   - component: {fileID: 1694318238048559196}
   m_Layer: 0
-  m_Name: Enemy22_Scrap
+  m_Name: HuntingCapProjectile
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -43,13 +43,13 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 4ea0a81e47c658f48a2d30a224495ad2, type: 3}
-  m_Name:
-  m_EditorClassIdentifier: Assembly-CSharp::_Scripts.Agent.Enemies.EnemyLobProjectile
-  visual: {fileID: 6588049703924954173}
-  flightDuration: 0.72
-  arcHeight: 1.05
-  spinSpeed: 570
-  flightHitRadius: 0.18
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::_Scripts.Agent.Enemies.HuntingCap.HuntingCapProjectile
+  spriteRenderer: {fileID: 1502208197274942014}
+  speed: 9
+  maxDistance: 8
+  hitRadius: 0.18
+  fadeDuration: 0.3
 --- !u!1 &8568642329605915405
 GameObject:
   m_ObjectHideFlags: 0
@@ -61,7 +61,7 @@ GameObject:
   - component: {fileID: 6588049703924954173}
   - component: {fileID: 1502208197274942014}
   m_Layer: 0
-  m_Name: Metal Plate
+  m_Name: Visual
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -84,7 +84,7 @@ Transform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!212 &1502208197274942014
 SpriteRenderer:
-  serializedVersion: 2
+  serializedVersion: 3
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
@@ -141,3 +141,4 @@ SpriteRenderer:
   m_SpriteTileMode: 0
   m_WasSpriteAssigned: 1
   m_SpriteSortPoint: 0
+  m_BlendShapeWeights: []

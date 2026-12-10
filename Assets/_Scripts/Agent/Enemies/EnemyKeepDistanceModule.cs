@@ -14,6 +14,13 @@ namespace _Scripts.Agent.Enemies
         private float _lastTargetSide = 1f;
         private bool _retreating;
 
+        private bool HasActiveTarget => isActiveAndEnabled && _combat != null && _combat.CombatEnabled &&
+                                        _combat.HasTarget && _movement != null;
+        private float RequiredDistance => _retreating ? minimumDistance + retreatPadding : minimumDistance;
+        private Vector2 TargetOffset => _combat.Target.position - _owner.transform.position;
+
+        public bool NeedsRetreat => HasActiveTarget && TargetOffset.sqrMagnitude < RequiredDistance * RequiredDistance;
+
         public override void Initialize(ModuleOwner owner)
         {
             base.Initialize(owner);
@@ -26,22 +33,15 @@ namespace _Scripts.Agent.Enemies
         {
             moveDirection = 0f;
             blocked = false;
-            if (!isActiveAndEnabled || _combat == null || !_combat.CombatEnabled || !_combat.HasTarget ||
-                _movement == null)
+            if (!NeedsRetreat)
             {
                 _retreating = false;
                 return false;
             }
 
             Transform target = _combat.Target;
-            Vector2 offset = target.position - _owner.transform.position;
-            float requiredDistance = _retreating ? minimumDistance + retreatPadding : minimumDistance;
+            Vector2 offset = TargetOffset;
             float distanceSquared = offset.sqrMagnitude;
-            if (distanceSquared >= requiredDistance * requiredDistance)
-            {
-                _retreating = false;
-                return false;
-            }
 
             if (Mathf.Abs(offset.x) > 0.01f) _lastTargetSide = Mathf.Sign(offset.x);
 
