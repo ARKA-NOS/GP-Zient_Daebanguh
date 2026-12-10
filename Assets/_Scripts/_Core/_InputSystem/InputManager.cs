@@ -23,6 +23,23 @@ namespace _Scripts._Core._InputSystem
 
             SetActive(InputType.Player, true);
             SetActive(InputType.PlayerUI, true);
+            
+            Application.quitting += ApplicationQuitting;
+        }
+
+        private static void ApplicationQuitting()
+        {
+            Application.quitting -= ApplicationQuitting;
+            
+            SetActive(InputType.Player, false);
+            SetActive(InputType.PlayerUI, false);
+            
+            controls.Disable();
+            
+            controls = null;
+            
+            PlayerInput = null;
+            PlayerUIInput = null;
         }
 
         public static void SetActive(InputType type, bool active)

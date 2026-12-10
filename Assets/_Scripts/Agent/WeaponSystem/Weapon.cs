@@ -1,3 +1,4 @@
+using _Scripts.DevLib.ReadOnlySystem.Attributes;
 using UnityEngine;
 
 namespace _Scripts.Agent.WeaponSystem
@@ -7,13 +8,12 @@ namespace _Scripts.Agent.WeaponSystem
         [SerializeField] public float shotDelay = 1f;
         
         [Header("Bullet Setting")]
-        [field:SerializeField] protected int currentBullet = 10;
+        [SerializeField, InspectorReadOnly] protected int currentBullet = 10;
         [SerializeField] public int maxBullet = 10;
         
         public abstract void CanShot();
         
         public abstract void Shot();
-        
         
         
     }
