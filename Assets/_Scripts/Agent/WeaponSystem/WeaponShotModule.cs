@@ -14,7 +14,9 @@ namespace _Scripts.Agent.WeaponSystem
         {
             if(currentWeapon == null) return;
             
-            currentWeapon.transform.rotation = Quaternion.LookRotation(pos - (Vector2)transform.position);
+            Vector2 dir = pos - (Vector2)currentWeapon.transform.position;
+            float angle = Mathf.Atan2(dir.y, dir.x) * Mathf.Rad2Deg;
+            currentWeapon.transform.rotation = Quaternion.Euler(0f, 0f, angle);
         }
         
         public bool TryShot()
