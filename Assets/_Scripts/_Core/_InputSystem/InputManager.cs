@@ -34,7 +34,6 @@ namespace _Scripts._Core._InputSystem
             SetActive(InputType.PlayerUI, true);
         }
         
-
         private static void Clear()
         {
             if(controls == null) return;
