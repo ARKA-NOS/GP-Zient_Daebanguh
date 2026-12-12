@@ -1,11 +1,9 @@
 using _Scripts.DevLib.ModuleSystem;
-using _Scripts.Player.Modules.Interface;
 
 namespace _Scripts.Player
 {
     public partial class PlayerController : ModuleOwner
     {
-        private IPlayerWeaponShotModule _playerWeaponModule;
         
         protected override void Awake()
         {
@@ -21,6 +19,7 @@ namespace _Scripts.Player
         
         private void Update()
         {
+            MoveUpdate();
             WeaponDirUpdate();
         }
         

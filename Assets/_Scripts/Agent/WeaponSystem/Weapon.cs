@@ -11,10 +11,27 @@ namespace _Scripts.Agent.WeaponSystem
         [field:SerializeField, InspectorReadOnly] public int CurrentBullet { get; protected set; } = 10;
         [field:SerializeField] public int MaxBullet { get; private set; } = 10;
         
+        private float _lastShotTime = float.NegativeInfinity;
+
+        public float RemainingShotDelay => _lastShotTime + ShotDelay - Time.time;
+
+        public bool CanShot()
+        {
+            bool canShotTime = RemainingShotDelay <= 0;
+            bool canShotBullet = CurrentBullet > 0;
+            return canShotTime && canShotBullet && OnCanShot();
+        }
         
-        public abstract bool CanShot();
+        protected virtual bool OnCanShot() => true;
         
-        public abstract void Shot();
+        public void Shot()
+        {
+            _lastShotTime = Time.time;
+            CurrentBullet--;
+            OnShot();
+        }
+
+        protected abstract void OnShot();
         
     }
 }
